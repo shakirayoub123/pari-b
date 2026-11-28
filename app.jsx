@@ -317,17 +317,11 @@ function Countdown({ onDone }) {
           </div>
         )}
 
-        {C.her && C.me && (
-          <div className="grid grid-cols-2 gap-3 mt-6">
-            {[C.her, C.me].map((w) => (
-              <div key={w.city} className="clock">
-                <div className="clock-who">{w.flag} {w.label} · {w.city}</div>
-                <div className="clock-time" style={{ fontSize: "clamp(1.15rem, 5.4vw, 1.6rem)" }}>{fmtSec(w.timeZone)}</div>
-                <div className="clock-sub">{fmtDay(w.timeZone, now)}</div>
-              </div>
-            ))}
-          </div>
-        )}
+        <div className="clock max-w-xs mx-auto mt-6">
+          <div className="clock-who">🕰️ Your Time</div>
+          <div className="clock-time" style={{ fontSize: "clamp(1.3rem, 6vw, 1.8rem)" }}>{now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" })}</div>
+          <div className="clock-sub">{now.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })}</div>
+        </div>
 
         {done ? (
           <motion.button className="btn btn-primary text-lg mt-8" onClick={onDone} initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 180, damping: 12 }}>{C.countdown.doneButton}</motion.button>
