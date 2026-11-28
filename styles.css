@@ -35,7 +35,7 @@
 html{ scroll-padding-top:env(safe-area-inset-top,0px); -webkit-tap-highlight-color:transparent; -webkit-text-size-adjust:100%; text-size-adjust:100%; }
 body{
   margin:0; min-height:100vh; color:var(--ink); background:var(--bg);
-  font-family:"Jost", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family:"Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size:17px; line-height:1.55; overflow-x:hidden;
 }
 /* fixed gradient backdrop (background-attachment:fixed is broken on iPhone) */
@@ -49,8 +49,8 @@ img{ max-width:100%; display:block; }
 button{ font:inherit; color:inherit; cursor:pointer; touch-action:manipulation; }
 button:focus-visible, a:focus-visible{ outline:2px solid var(--plum); outline-offset:3px; border-radius:12px; }
 
-.script{ font-family:"Parisienne", "Snell Roundhand", cursive; font-weight:400; letter-spacing:.01em; }
-.hand{ font-family:"Caveat", "Bradley Hand", cursive; }
+.script{ font-family:"Playfair Display", Georgia, serif; font-weight:600; font-style:italic; letter-spacing:.01em; }
+.hand{ font-family:"Lora", Georgia, serif; }
 .soft{ color:var(--ink-soft); }
 .faint{ color:var(--ink-faint); }
 .gold{ color:var(--gold); }
@@ -125,7 +125,7 @@ button:focus-visible, a:focus-visible{ outline:2px solid var(--plum); outline-of
 .polaroid{ background:#FFFDF8; color:#4A2C52; padding:9px 9px 12px; border-radius:4px; box-shadow:0 12px 24px -12px rgba(60,20,60,.45); position:relative; border:0; text-align:center; width:100%; }
 .polaroid::before{ content:""; position:absolute; left:50%; top:-10px; width:54px; height:20px; margin-left:-27px; background:rgba(232,197,126,.55); transform:rotate(-4deg); }
 .polaroid .ph{ aspect-ratio:1; width:100%; object-fit:cover; border-radius:2px; background:#f4e6ee; }
-.polaroid .cap{ font-family:"Caveat",cursive; font-size:1.3rem; line-height:1.1; margin-top:8px; }
+.polaroid .cap{ font-family:"Lora",Georgia,serif; font-size:1.3rem; line-height:1.1; margin-top:8px; }
 .polaroid .dt{ font-size:.75rem; color:#9C7FA4; }
 
 /* timeline */
@@ -137,7 +137,7 @@ button:focus-visible, a:focus-visible{ outline:2px solid var(--plum); outline-of
 /* open-when envelopes */
 .mini-env{ position:relative; width:100%; aspect-ratio:1.6; border-radius:10px; background:linear-gradient(160deg,#F7CFDC,#E9AFC4); overflow:hidden; border:0; box-shadow:0 12px 22px -14px rgba(120,50,90,.55); color:#4A2C52; }
 .mini-env::before{ content:""; position:absolute; left:0; right:0; top:0; height:58%; background:linear-gradient(180deg,#F1BBCD,#E6A3BB); clip-path:polygon(0 0,100% 0,50% 100%); }
-.mini-env .lbl{ position:absolute; left:8%; right:8%; bottom:12%; font-family:"Caveat",cursive; font-size:1.25rem; line-height:1.1; text-align:center; }
+.mini-env .lbl{ position:absolute; left:8%; right:8%; bottom:12%; font-family:"Lora",Georgia,serif; font-size:1.25rem; line-height:1.1; text-align:center; }
 .mini-env .heart{ position:absolute; left:50%; top:46%; transform:translate(-50%,-50%); width:34px; height:34px; border-radius:50%; background:radial-gradient(circle at 35% 35%,#E8C57E,#B88A3E); display:grid; place-items:center; color:#fff; font-size:15px; }
 
 /* quiz */
@@ -168,7 +168,7 @@ button:focus-visible, a:focus-visible{ outline:2px solid var(--plum); outline-of
 .night .star{ position:absolute; border-radius:50%; background:#fff; animation:twinkle ease-in-out infinite; }
 .night-letter{ background:#FFF9F0; color:#4A2C52; border-radius:6px; box-shadow:0 30px 80px -30px rgba(0,0,0,.8); 
   background-image:repeating-linear-gradient(transparent 0 35px, #F3E1E7 35px 36px); }
-.night-letter p{ font-family:"Caveat",cursive; font-size:1.45rem; line-height:36px; margin:0 0 36px; }
+.night-letter p{ font-family:"Lora",Georgia,serif; font-size:1.45rem; line-height:36px; margin:0 0 36px; }
 
 .toast{ position:fixed; left:50%; bottom:calc(84px + env(safe-area-inset-bottom,0px)); z-index:90; transform:translateX(-50%); padding:.75rem 1.2rem; border-radius:999px; max-width:90vw; text-align:center; font-size:.95rem; }
 

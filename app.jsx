@@ -933,7 +933,7 @@ function FinalSurprise({ onClose }) {
             </motion.div>
           )}
           <motion.div className="night-letter max-w-xl mx-auto mt-8 px-6 sm:px-10 pt-9 pb-8" initial={{ opacity: 0, y: 80 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6, duration: 1.1, ease: [0.2, 0.8, 0.2, 1] }}>
-            <p className="script" style={{ fontFamily: "Parisienne, cursive", fontSize: "2rem" }}>{F.title}</p>
+            <p className="script" style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "2rem" }}>{F.title}</p>
             {F.paragraphs.map((p, i) => (
               <motion.p key={i} initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true, margin: "-40px" }} transition={{ duration: 0.9 }}>{p}</motion.p>
             ))}
