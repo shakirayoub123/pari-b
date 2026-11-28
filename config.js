@@ -30,11 +30,11 @@ window.BIRTHDAY_CONFIG = {
 
   // 🔐 PASSCODE GATE — shown first before the countdown & surprise (case-insensitive)
   passcode: {
-    code: "katbach",
+    code: "pari lagy wandith",
     title: "Psst… this surprise is locked 🔐",
-    subtitle: "Enter our secret word to unlock your birthday surprise, Pari.",
-    placeholder: "Type the secret word…",
-    hint: "Hint: one of my favourite nicknames for you 😉",
+    subtitle: "Enter our secret phrase to unlock your birthday surprise, Pari.",
+    placeholder: "Type the secret phrase…",
+    hint: "Hint: the line I ask you to say to me every single time 😉💗",
     button: "Unlock 💗",
     wrong: "Not quite, my love — try again! 💭"
   },
