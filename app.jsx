@@ -5,7 +5,17 @@ const REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion:
 
 /* ---------- storage ---------- */
 const STORE = "bday-surprise-v1";
-const loadStore = () => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } };
+const LOCK_TTL = 5 * 60 * 1000;
+const loadStore = () => {
+  try {
+    const d = JSON.parse(localStorage.getItem(STORE)) || {};
+    if (d.unlocked && (!d.unlockedAt || Date.now() - d.unlockedAt > LOCK_TTL)) {
+      localStorage.removeItem(STORE);
+      return {};
+    }
+    return d;
+  } catch (e) { return {}; }
+};
 const saveStore = (s) => { try { localStorage.setItem(STORE, JSON.stringify(s)); } catch (e) {} };
 
 /* ---------- placeholder photos ---------- */
@@ -1005,7 +1015,7 @@ function PasscodeGate({ onUnlock }) {
 
 function App() {
   const hasLock = !!(C.passcode && C.passcode.code);
-  const [store, setStore] = useState(() => ({ opened: [], bucket: [], entered: false, hugs: 0, unlocked: false, ...loadStore() }));
+  const [store, setStore] = useState(() => ({ opened: [], bucket: [], entered: false, hugs: 0, unlocked: false, unlockedAt: 0, ...loadStore() }));
   useEffect(() => saveStore(store), [store]);
   const [stage, setStage] = useState(() => (hasLock && !store.unlocked ? "lock" : countdownActive() ? "countdown" : "intro"));
   const [active, setActive] = useState(null);
@@ -1013,6 +1023,19 @@ function App() {
   const [secret, setSecret] = useState(false);
   const [toast, setToast] = useState(null);
   const [musicOn, toggleMusic] = useMusic();
+
+  useEffect(() => {
+    if (!hasLock || !store.unlocked) return;
+    const ms = Math.max(0, (store.unlockedAt || 0) + LOCK_TTL - Date.now());
+    const t = setTimeout(() => {
+      try { localStorage.removeItem(STORE); } catch (e) {}
+      setStore({ opened: [], bucket: [], entered: false, hugs: 0, unlocked: false, unlockedAt: 0 });
+      setActive(null);
+      setFinal(false);
+      setStage("lock");
+    }, ms);
+    return () => clearTimeout(t);
+  }, [hasLock, store.unlocked, store.unlockedAt]);
   const regular = BOX_ORDER.filter((b) => b !== "final");
   const openedRegular = regular.filter((b) => store.opened.includes(b)).length;
   const allOpen = openedRegular === regular.length;
@@ -1024,7 +1047,7 @@ function App() {
     if (allOpen && !prevAll.current && active === null) { showToast("Something just unlocked… 💍"); confetti(120); prevAll.current = true; }
   }, [allOpen, active]);
 
-  const unlock = () => { setStore((s) => ({ ...s, unlocked: true })); setStage(countdownActive() ? "countdown" : "intro"); };
+  const unlock = () => { setStore((s) => ({ ...s, unlocked: true, unlockedAt: Date.now() })); setStage(countdownActive() ? "countdown" : "intro"); };
   const enter = () => { setStage("main"); setStore((s) => ({ ...s, entered: true })); };
   const onOpen = (id, lockedTap) => {
     if (lockedTap) { showToast(`Open the other ${regular.length - openedRegular} box${regular.length - openedRegular === 1 ? "" : "es"} first 🔒`); return; }
