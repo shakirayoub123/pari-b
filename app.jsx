@@ -271,7 +271,7 @@ function DistanceCard({ hugs, onHug }) {
 }
 
 /* ---------- countdown gate (shown first, until midnight her time) ---------- */
-const CD_TZ = (C.her && C.her.timeZone) || "Asia/Riyadh";
+const CD_TZ = Intl.DateTimeFormat().resolvedOptions().timeZone || (C.her && C.her.timeZone) || "Asia/Riyadh";
 function wallTimeToMs(str, tz) {
   const m = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T ](\d{1,2}):(\d{2}))?$/.exec(str || "");
   if (!m) return null;
