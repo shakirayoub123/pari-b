@@ -972,6 +972,7 @@ function PasscodeGate({ onUnlock }) {
   const [val, setVal] = useState("");
   const [show, setShow] = useState(false);
   const [err, setErr] = useState(false);
+  const [tries, setTries] = useState(0);
   const [showHint, setShowHint] = useState(false);
   const submit = (e) => {
     e.preventDefault();
@@ -980,6 +981,7 @@ function PasscodeGate({ onUnlock }) {
       onUnlock();
     } else {
       setErr(true);
+      setTries((t) => t + 1);
       setTimeout(() => setErr(false), 600);
     }
   };
@@ -1002,6 +1004,7 @@ function PasscodeGate({ onUnlock }) {
           </button>
         </div>
         {err && <p className="text-sm mt-2" style={{ color: "var(--rose-deep)" }}>{P.wrong}</p>}
+        {tries >= 3 && <p className="text-xs mt-2 soft">Psst… password looks like: <span style={{ color: "var(--gold)", letterSpacing: ".06em" }}>p*******wandith</span></p>}
         <button type="submit" className="btn btn-primary w-full mt-4">{P.button}</button>
         {P.hint && (
           <div className="mt-4">
