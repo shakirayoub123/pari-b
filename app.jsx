@@ -963,10 +963,57 @@ function daysLine() {
   return `${C.birthdayDay} ${new Date(2000, C.birthdayMonth - 1, 1).toLocaleString("en", { month: "long" })}, your day`;
 }
 
+function PasscodeGate({ onUnlock }) {
+  const P = C.passcode;
+  const [val, setVal] = useState("");
+  const [show, setShow] = useState(false);
+  const [err, setErr] = useState(false);
+  const [showHint, setShowHint] = useState(false);
+  const submit = (e) => {
+    e.preventDefault();
+    if (val.trim().toLowerCase() === String(P.code).trim().toLowerCase()) {
+      confetti(80);
+      onUnlock();
+    } else {
+      setErr(true);
+      setTimeout(() => setErr(false), 600);
+    }
+  };
+  return (
+    <motion.section className="relative z-10 full-h flex items-center justify-center px-4 py-10" exit={{ opacity: 0, scale: 1.05, filter: "blur(8px)" }} transition={{ duration: 0.7 }}>
+      <motion.form onSubmit={submit} className="glass rounded-3xl max-w-md w-full px-6 sm:px-8 py-8 text-center"
+        animate={err ? { x: [-10, 10, -8, 8, -4, 4, 0] } : { opacity: 1, y: 0 }}
+        initial={{ opacity: 0, y: 20 }} transition={{ duration: err ? 0.45 : 0.8 }}>
+        <motion.div style={{ fontSize: "3rem" }} animate={{ scale: [1, 1.1, 1] }} transition={{ duration: 2.4, repeat: Infinity }}>🔐</motion.div>
+        <h1 className="script mt-2" style={{ fontSize: "clamp(2rem, 8vw, 2.8rem)", lineHeight: 1.15 }}>{P.title}</h1>
+        <p className="soft mt-2">{P.subtitle}</p>
+        <div className="relative mt-6">
+          <input type={show ? "text" : "password"} value={val} onChange={(e) => { setVal(e.target.value); if (err) setErr(false); }}
+            placeholder={P.placeholder} autoFocus aria-label="Secret password"
+            className="w-full rounded-2xl px-4 py-3.5 pr-12 text-center text-base outline-none"
+            style={{ background: "var(--surface-solid)", color: "var(--ink)", border: `1.5px solid ${err ? "var(--rose-deep)" : "var(--line)"}` }} />
+          <button type="button" onClick={() => setShow((s) => !s)} aria-label={show ? "Hide password" : "Show password"}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-lg opacity-70 hover:opacity-100" style={{ background: "none", border: 0, cursor: "pointer" }}>
+            {show ? "🙈" : "👁️"}
+          </button>
+        </div>
+        {err && <p className="text-sm mt-2" style={{ color: "var(--rose-deep)" }}>{P.wrong}</p>}
+        <button type="submit" className="btn btn-primary w-full mt-4">{P.button}</button>
+        {P.hint && (
+          <div className="mt-4">
+            {showHint ? <p className="text-xs soft">{P.hint}</p> : <button type="button" className="linkish text-xs" onClick={() => setShowHint(true)}>Need a hint?</button>}
+          </div>
+        )}
+      </motion.form>
+    </motion.section>
+  );
+}
+
 function App() {
-  const [store, setStore] = useState(() => ({ opened: [], bucket: [], entered: false, hugs: 0, ...loadStore() }));
+  const hasLock = !!(C.passcode && C.passcode.code);
+  const [store, setStore] = useState(() => ({ opened: [], bucket: [], entered: false, hugs: 0, unlocked: false, ...loadStore() }));
   useEffect(() => saveStore(store), [store]);
-  const [stage, setStage] = useState(() => (countdownActive() ? "countdown" : "intro"));
+  const [stage, setStage] = useState(() => (hasLock && !store.unlocked ? "lock" : countdownActive() ? "countdown" : "intro"));
   const [active, setActive] = useState(null);
   const [final, setFinal] = useState(false);
   const [secret, setSecret] = useState(false);
@@ -983,6 +1030,7 @@ function App() {
     if (allOpen && !prevAll.current && active === null) { showToast("Something just unlocked… 💍"); confetti(120); prevAll.current = true; }
   }, [allOpen, active]);
 
+  const unlock = () => { setStore((s) => ({ ...s, unlocked: true })); setStage(countdownActive() ? "countdown" : "intro"); };
   const enter = () => { setStage("main"); setStore((s) => ({ ...s, entered: true })); };
   const onOpen = (id, lockedTap) => {
     if (lockedTap) { showToast(`Open the other ${regular.length - openedRegular} box${regular.length - openedRegular === 1 ? "" : "es"} first 🔒`); return; }
@@ -996,7 +1044,7 @@ function App() {
     showToast(C.distance.hugSent.replace("{km}", KM_TXT));
   };
   const toggleBucket = (i) => setStore((s) => ({ ...s, bucket: s.bucket.includes(i) ? s.bucket.filter((x) => x !== i) : [...s.bucket, i] }));
-  const reset = () => { if (confirm("Reset all opened boxes and start the surprise again?")) { setStore((s) => ({ opened: [], bucket: [], entered: false, hugs: s.hugs || 0 })); prevAll.current = false; setStage("intro"); } };
+  const reset = () => { if (confirm("Reset all opened boxes and start the surprise again?")) { setStore((s) => ({ opened: [], bucket: [], entered: false, hugs: s.hugs || 0, unlocked: false })); prevAll.current = false; setStage(hasLock ? "lock" : countdownActive() ? "countdown" : "intro"); } };
 
   const content = { gallery: <Gallery />, timeline: <Timeline />, letters: <Letters />, quiz: <Quiz />, reasons: <Reasons />, cake: <Cake />, bucket: <Bucket done={store.bucket} toggle={toggleBucket} /> };
 
@@ -1004,7 +1052,9 @@ function App() {
     <>
       <Ambient />
       <AnimatePresence mode="wait">
-        {stage === "countdown" ? (
+        {stage === "lock" ? (
+          <PasscodeGate key="lock" onUnlock={unlock} />
+        ) : stage === "countdown" ? (
           <Countdown key="countdown" onDone={() => setStage("intro")} />
         ) : stage === "intro" ? (
           <Intro key="intro" onEnter={enter} returning={store.entered} />

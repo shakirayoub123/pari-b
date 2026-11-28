@@ -28,6 +28,17 @@ window.BIRTHDAY_CONFIG = {
     hugSent: "Hug delivered across {km} km 🤗"
   },
 
+  // 🔐 PASSCODE GATE — shown first before the countdown & surprise (case-insensitive)
+  passcode: {
+    code: "katbach",
+    title: "Psst… this surprise is locked 🔐",
+    subtitle: "Enter our secret word to unlock your birthday surprise, Pari.",
+    placeholder: "Type the secret word…",
+    hint: "Hint: one of my favourite nicknames for you 😉",
+    button: "Unlock 💗",
+    wrong: "Not quite, my love — try again! 💭"
+  },
+
   // ⏳ COUNTDOWN — Shows a live countdown first, until this moment (in HER time zone above), then opens the surprise.
   // Tip: add ?preview to the link to skip the countdown while you test.
   countdown: {
