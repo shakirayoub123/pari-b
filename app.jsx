@@ -16,7 +16,7 @@ const loadStore = () => {
     return d;
   } catch (e) { return {}; }
 };
-const saveStore = (s) => { try { localStorage.setItem(STORE, JSON.stringify(s)); } catch (e) {} };
+const saveStore = (s) => { try { localStorage.setItem(STORE, JSON.stringify(s)); } catch (e) { } };
 
 /* ---------- placeholder photos ---------- */
 const PH_HUES = [["#F9C9D6", "#D8C3F0"], ["#FBD9C9", "#F3B6CB"], ["#D7CBF3", "#F6CFE0"], ["#F8E1C4", "#E7B9D3"], ["#CDE0F5", "#E2C8F2"], ["#F6C3CF", "#F7E3C8"]];
@@ -110,8 +110,8 @@ class MusicBox {
   }
   song(t0) {
     const B = 0.55;
-    const mel = [[67,.75],[67,.25],[69,1],[67,1],[72,1],[71,2],[67,.75],[67,.25],[69,1],[67,1],[74,1],[72,2],[67,.75],[67,.25],[79,1],[76,1],[72,1],[71,1],[69,2],[77,.75],[77,.25],[76,1],[72,1],[74,1],[72,3]];
-    const bass = [[48,1],[43,4],[43,7],[48,10],[48,13],[53,17],[48,20],[43,22],[48,23]];
+    const mel = [[67, .75], [67, .25], [69, 1], [67, 1], [72, 1], [71, 2], [67, .75], [67, .25], [69, 1], [67, 1], [74, 1], [72, 2], [67, .75], [67, .25], [79, 1], [76, 1], [72, 1], [71, 1], [69, 2], [77, .75], [77, .25], [76, 1], [72, 1], [74, 1], [72, 3]];
+    const bass = [[48, 1], [43, 4], [43, 7], [48, 10], [48, 13], [53, 17], [48, 20], [43, 22], [48, 23]];
     let t = 0; mel.forEach(([m, d]) => { this.note(m, t0 + t * B, d * B); t += d; });
     bass.forEach(([m, at]) => this.note(m, t0 + at * B, 2 * B, 0.12, true));
     return t * B;
@@ -134,20 +134,41 @@ class MusicBox {
 }
 
 function useMusic() {
-  const [on, setOn] = useState(false);
+  const [on, setOn] = useState(true);
+  const onRef = useRef(true);
   const box = useRef(null), audio = useRef(null);
+  const playNow = useCallback(() => {
+    if (!onRef.current) return;
+    try {
+      if (C.music && C.music.src) {
+        if (!audio.current) { audio.current = new Audio(C.music.src); audio.current.loop = true; audio.current.volume = 0.6; }
+        audio.current.play().catch(() => { });
+      } else {
+        box.current = box.current || new MusicBox();
+        if (!box.current.playing) box.current.start();
+        else if (box.current.ctx && box.current.ctx.state === "suspended") box.current.ctx.resume().catch(() => { });
+      }
+    } catch (e) { }
+  }, []);
+  useEffect(() => {
+    playNow();
+    const wake = () => playNow();
+    ["pointerdown", "touchstart", "click", "keydown"].forEach((ev) => document.addEventListener(ev, wake, { passive: true }));
+    return () => { ["pointerdown", "touchstart", "click", "keydown"].forEach((ev) => document.removeEventListener(ev, wake)); };
+  }, [playNow]);
   const toggle = useCallback(() => {
     setOn((prev) => {
       const next = !prev;
+      onRef.current = next;
       try {
         if (C.music && C.music.src) {
           if (!audio.current) { audio.current = new Audio(C.music.src); audio.current.loop = true; audio.current.volume = 0.6; }
-          next ? audio.current.play().catch(() => {}) : audio.current.pause();
+          next ? audio.current.play().catch(() => { }) : audio.current.pause();
         } else {
           box.current = box.current || new MusicBox();
           next ? box.current.start() : box.current.stop();
         }
-      } catch (e) {}
+      } catch (e) { }
       return next;
     });
   }, []);
@@ -675,12 +696,49 @@ function Reasons() {
 }
 
 /* ---------- Box 6: cake ---------- */
+function speakBirthday(name) {
+  try {
+    if (!("speechSynthesis" in window)) return;
+    const run = () => {
+      window.speechSynthesis.cancel();
+      const voices = window.speechSynthesis.getVoices();
+      const isEn = (v) => v.lang && v.lang.toLowerCase().startsWith("en");
+      const notFemale = (v) => !/samantha|karen|victoria|female|zira|susan|moira|tessa|fiona|veena/i.test(v.name);
+      const preferred =
+        voices.find((v) => isEn(v) && /natural|online|enhanced|premium|google uk english male/i.test(v.name) && notFemale(v)) ||
+        voices.find((v) => isEn(v) && /natural|online|enhanced|premium|google/i.test(v.name)) ||
+        voices.find((v) => isEn(v) && /daniel|rishi|aaron|arthur|oliver|ryan|george/i.test(v.name)) ||
+        voices.find((v) => isEn(v) && notFemale(v)) ||
+        voices.find(isEn);
+      const u1 = new SpeechSynthesisUtterance("Happy birthday to you!");
+      const u2 = new SpeechSynthesisUtterance(`Happy birthday, ${name}!`);
+      [u1, u2].forEach((u) => {
+        if (preferred) u.voice = preferred;
+        u.rate = 0.96;
+        u.pitch = 1.0;
+        u.volume = 1;
+      });
+      window.speechSynthesis.speak(u1);
+      window.speechSynthesis.speak(u2);
+    };
+    if (window.speechSynthesis.getVoices().length) run();
+    else {
+      window.speechSynthesis.onvoiceschanged = () => { window.speechSynthesis.onvoiceschanged = null; run(); };
+      setTimeout(run, 150);
+    }
+  } catch (e) { }
+}
+
 function Cake() {
   const N = C.cake.candles || 5;
   const [lit, setLit] = useState(() => Array(N).fill(true));
   const [smoke, setSmoke] = useState({});
   const litCount = lit.filter(Boolean).length;
   const allOut = litCount === 0;
+  useEffect(() => {
+    const t = setTimeout(() => speakBirthday(C.herName), 350);
+    return () => { clearTimeout(t); try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) { } };
+  }, []);
   const blow = (k) => {
     if (!lit[k]) return;
     setLit((l) => l.map((v, j) => (j === k ? false : v)));
@@ -1031,7 +1089,7 @@ function App() {
     if (!hasLock || !store.unlocked) return;
     const ms = Math.max(0, (store.unlockedAt || 0) + LOCK_TTL - Date.now());
     const t = setTimeout(() => {
-      try { localStorage.removeItem(STORE); } catch (e) {}
+      try { localStorage.removeItem(STORE); } catch (e) { }
       setStore({ opened: [], bucket: [], entered: false, hugs: 0, unlocked: false, unlockedAt: 0 });
       setActive(null);
       setFinal(false);
@@ -1060,7 +1118,7 @@ function App() {
   const sendHug = () => {
     setStore((s) => ({ ...s, hugs: (s.hugs || 0) + 1 }));
     confetti(90);
-    try { navigator.vibrate && navigator.vibrate([60, 40, 120]); } catch (e) {}
+    try { navigator.vibrate && navigator.vibrate([60, 40, 120]); } catch (e) { }
     showToast(C.distance.hugSent.replace("{km}", KM_TXT));
   };
   const toggleBucket = (i) => setStore((s) => ({ ...s, bucket: s.bucket.includes(i) ? s.bucket.filter((x) => x !== i) : [...s.bucket, i] }));
